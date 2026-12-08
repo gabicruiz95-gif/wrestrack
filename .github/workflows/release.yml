@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: release
@@ -45,6 +47,12 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk ../wrestrack.apk
 
+      - name: Preparar web (GitHub Pages)
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
       - name: Publicar versión
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,3 +66,13 @@ jobs:
           Cambios: ${COMMIT_MSG%%$'\n'*}"
           gh release create "$tag" wrestrack.apk wrestrack.html SHA256SUMS \
             --title "Wrestrack $tag" --notes "$notes" --latest
+
+  pages:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
