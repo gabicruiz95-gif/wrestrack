@@ -10,6 +10,8 @@ interface Config {
   specials: Special[];
   renames: Special[];
   weeklyDates: Record<string, string[]>;
+  namedWeeks?: { from: string; to: string; name: string }[];
+  extraWeekly?: { show: string; date: string }[];
 }
 
 const root = new URL('../../', import.meta.url);
@@ -40,10 +42,24 @@ for (const show of SHOWS) {
     }
   }
   if (show.id === 'collision') dates = dates.filter((d) => !aewPpvDays.has(d));
+  for (const x of cfg.extraWeekly ?? []) if (x.show === show.id && !dates.includes(x.date)) dates.push(x.date);
+  dates.sort();
   dates.forEach((date, i) => {
     const title = show.id === 'aaa-fox' ? `AAA en FOX #${i + 1}` : show.name;
     add({ id: `${show.id}-${date}`, show: show.id, promotions: [show.promotion], date, order: 0, title });
   });
+}
+
+// Especiales con nombre de AEW: se aplican a Dynamite/Collision dentro del rango
+for (const n of cfg.namedWeeks ?? []) {
+  const hits = [...episodes.values()].filter(
+    (e) => (e.show === 'dynamite' || e.show === 'collision') && e.date >= n.from && e.date <= n.to,
+  );
+  if (!hits.length) console.warn(`namedWeeks sin episodio: ${n.from} ${n.name}`);
+  for (const e of hits) {
+    const show = SHOW_BY_ID[e.show].name;
+    e.title = n.name.includes(show) ? n.name : `${show}: ${n.name}`;
+  }
 }
 
 for (const r of cfg.renames) {
