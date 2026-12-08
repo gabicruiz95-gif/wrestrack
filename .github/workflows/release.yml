@@ -1,0 +1,60 @@
+name: Publicar APK y HTML
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # Claves públicas por diseño (la seguridad la dan las políticas RLS de Supabase).
+  VITE_SUPABASE_URL: https://uxuotlalngssqbrmrrxy.supabase.co
+  VITE_SUPABASE_ANON_KEY: sb_publishable_H6a5ThTJVmQKSEmvrjBWWw_KSbVTBTg
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+
+      - name: HTML de un solo archivo
+        run: npm run build:html
+
+      - name: APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          npm run build:android
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../wrestrack.apk
+
+      - name: Publicar versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          cp dist-html/wrestrack.html wrestrack.html
+          sha256sum wrestrack.apk wrestrack.html > SHA256SUMS
+          tag="v0.1.${{ github.run_number }}"
+          notes="Descargas: **wrestrack.apk** (Android) y **wrestrack.html** (se abre en cualquier navegador).
+
+          Cambios: ${COMMIT_MSG%%$'\n'*}"
+          gh release create "$tag" wrestrack.apk wrestrack.html SHA256SUMS \
+            --title "Wrestrack $tag" --notes "$notes" --latest

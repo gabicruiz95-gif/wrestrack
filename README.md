@@ -8,9 +8,16 @@ Tracker de lucha libre al estilo Trakt para **WWE, NXT, AEW y AAA**. Cada promoc
 - **Ajustes**: promociones que sigues, «voy por…» (todo lo anterior cuenta como visto), modo sin spoilers y cuenta.
 - **Línea temporal** de cada promoción con «Visto hasta aquí».
 
-React + TypeScript + Vite, instalable como PWA. Preparada para empaquetarse como APK con Capacitor (rutas relativas y `HashRouter`).
+React + TypeScript + Vite. La APK se genera con Capacitor (`android/`) y el HTML con `vite-plugin-singlefile` (`npm run build:html`). La APK se firma con `android/app/wrestrack.keystore`, incluida a propósito para que cada versión se instale encima de la anterior.
 
-Web: https://gabicruiz95-gif.github.io/wrestrack/ (se publica sola con cada push a `main`).
+## Descargas
+
+Cada cambio en `main` publica una versión nueva:
+
+- **Android:** https://github.com/gabicruiz95-gif/wrestrack/releases/latest/download/wrestrack.apk
+- **HTML (un solo archivo):** https://github.com/gabicruiz95-gif/wrestrack/releases/latest/download/wrestrack.html
+
+Las dos versiones comparten cuenta y progreso a través de Supabase.
 
 ## Desarrollo
 
@@ -48,4 +55,4 @@ Ojo: las reglas semanales son una aproximación. Semanas sin programa, cambios d
 
 ## Próximas fases
 
-APK con Capacitor, notificaciones y valoraciones.
+Notificaciones y valoraciones.
