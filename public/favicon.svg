@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0d0f14"/>
+  <rect x="64" y="96" width="384" height="320" rx="24" fill="none" stroke="#f5c518" stroke-width="24"/>
+  <line x1="64" y1="176" x2="448" y2="176" stroke="#e11d2e" stroke-width="12"/>
+  <line x1="64" y1="256" x2="448" y2="256" stroke="#eef0f5" stroke-width="12"/>
+  <line x1="64" y1="336" x2="448" y2="336" stroke="#1e7bd6" stroke-width="12"/>
+  <text x="256" y="300" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="150" text-anchor="middle" fill="#f5c518" stroke="#0d0f14" stroke-width="10" paint-order="stroke">WT</text>
+</svg>
