@@ -69,7 +69,7 @@ function Account() {
     const res =
       mode === 'in'
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password });
+        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href.split('#')[0] } });
     setBusy(false);
     if (res.error) setMsg(res.error.message);
     else if (mode === 'up' && !res.data.session) setMsg('Te hemos enviado un correo para confirmar la cuenta.');

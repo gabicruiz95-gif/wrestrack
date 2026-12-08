@@ -21,6 +21,7 @@ create table if not exists public.watched (
   watched_at timestamptz not null default now(),
   primary key (user_id, episode_id)
 );
+create index if not exists watched_episode_idx on public.watched (episode_id);
 
 create table if not exists public.user_settings (
   user_id      uuid primary key references auth.users on delete cascade default auth.uid(),
@@ -39,11 +40,11 @@ create policy "catalogo publico" on public.episodes for select using (true);
 
 drop policy if exists "mis vistos" on public.watched;
 create policy "mis vistos" on public.watched for all
-  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 drop policy if exists "mis ajustes" on public.user_settings;
 create policy "mis ajustes" on public.user_settings for all
-  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 -- Tiempo real para sincronizar web y APK
 do $$ begin

@@ -10,6 +10,8 @@ Tracker de lucha libre al estilo Trakt para **WWE, NXT, AEW y AAA**. Cada promoc
 
 React + TypeScript + Vite, instalable como PWA. Preparada para empaquetarse como APK con Capacitor (rutas relativas y `HashRouter`).
 
+Web: https://gabicruiz95-gif.github.io/wrestrack/ (se publica sola con cada push a `main`).
+
 ## Desarrollo
 
 ```bash
