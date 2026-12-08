@@ -16,7 +16,6 @@ type Op = { kind: 'add'; id: string; at: string } | { kind: 'del'; id: string };
 export type SyncStatus = 'local' | 'offline' | 'syncing' | 'synced' | 'error';
 
 const LS = {
-  catalog: 'wt.catalog',
   watched: 'wt.watched',
   settings: 'wt.settings',
   queue: 'wt.queue',
@@ -69,7 +68,7 @@ interface Store {
 const Ctx = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [catalog, setCatalog] = useState<Episode[]>(() => sortEpisodes(load(LS.catalog, bundledCatalog as Episode[])));
+  const [catalog, setCatalog] = useState<Episode[]>(() => sortEpisodes(bundledCatalog as Episode[]));
   const [watched, setWatchedState] = useState<Record<string, string>>(() => load(LS.watched, {}));
   const [settings, setSettings] = useState<Settings>(() => ({ ...DEFAULT_SETTINGS, ...load(LS.settings, {}) }));
   const [session, setSession] = useState<Session | null>(null);
@@ -82,7 +81,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => save(LS.watched, watched), [watched]);
   useEffect(() => save(LS.settings, settings), [settings]);
 
-  // --- Catálogo: copia incluida en la app, actualizada desde Supabase si hay conexión
+  // --- Catálogo: copia incluida en la app (se actualiza con la PWA), reemplazada por la de Supabase si hay conexión
   useEffect(() => {
     if (!supabase) return;
     (async () => {
@@ -100,7 +99,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (rows.length) {
         const list = sortEpisodes(rows.map(fromRow));
         setCatalog(list);
-        save(LS.catalog, list);
       }
     })();
   }, []);
