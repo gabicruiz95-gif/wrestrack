@@ -72,7 +72,7 @@ function Account() {
         : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href.split('#')[0] } });
     setBusy(false);
     if (res.error) setMsg(res.error.message);
-    else if (mode === 'up' && !res.data.session) setMsg('Te hemos enviado un correo para confirmar la cuenta.');
+    else if (mode === 'up' && !res.data.session) setMsg('Te hemos enviado un correo. Pulsa el enlace para confirmar (si después se abre una página de error, no pasa nada) y vuelve aquí a pulsar «Entrar».');
   };
 
   return (
